@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Women's Day</title>
+    
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            background-color: #fce4ec; /* Màu hồng nhạt */
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #f8c0c8, #e57373);
+            color: white;
+        }
+
+        #start-screen h1 {
+            font-family: 'Cursive', sans-serif;
+            font-size: 3.5rem;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        #start-screen p {
+            font-size: 1.2rem;
+        }
+
+        #start-screen .loading-text {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        #start-btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            color: #e57373;
+            background-color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        #start-btn:hover {
+            transform: scale(1.05);
+        }
+        #main-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #fce4ec;
+            transition: background-color 0.5s; 
+        }
+
+        #envelope {
+            position: relative;
+            width: 220px;
+            height: 150px;
+            background-color: #f08080; 
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease-in-out;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        #envelope:hover {
+            transform: scale(1.1);
+        }
+
+        #envelope .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background-color: #f08080;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            transform-origin: bottom;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            z-index: 2;
+        }
+
+        #envelope .body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f08080;
+            border-radius: 10px;
+        }
+
+        #envelope .heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -30%) scale(0.8);
+            width: 30px;
+            height: 30px;
+            background-color: #d81b60;
+            z-index: 1;
+            clip-path: polygon(50% 100%, 0 35%, 15% 0, 50% 25%, 85% 0, 100% 35%);
+        }
+
+        .heart-particle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff6b6b;
+            clip-path: polygon(50% 100%, 0 35%, 15% 0, 50% 25%, 85% 0, 100% 35%);
+            animation: float 5s infinite ease-in-out;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        #card-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); /* Nền đen mờ */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .card-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            animation: zoomIn 0.5s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        #close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.8rem;
+            color: #aaa;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .card-content h2 {
+            font-family: 'Cursive', sans-serif;
+            font-size: 2.2rem;
+            color: #d81b60;
+            margin-top: 0;
+        }
+
+        .card-content .date {
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        #typing-text {
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.6;
+            text-align: left;
+            min-height: 100px; 
+            white-space: pre-wrap; 
+            border-right: 2px solid black; 
+            display: inline-block;
+            animation: blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: black; }
+        }
+
+        #wish-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            text-align: left;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #wish-list li {
+            background-color: #f9f9f9;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: #555;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .signature {
+            margin-top: 30px;
+            text-align: right;
+            font-style: italic;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <div class="content">
+            <div class="loading-text">Đang chuẩn bị điều bất ngờ...</div>
+            <h1>Happy Women's Day</h1>
+            <p>Chạm để mở món quà đặc biệt</p>
+            <button id="start-btn">Bắt đầu</button>
+        </div>
+    </div>
+
+    <div id="main-screen" class="hidden">
+        <div id="envelope">
+            <div class="flap"></div>
+            <div class="body"></div>
+            <div class="heart"></div>
+        </div>
+    </div>
+
+    <div id="card-modal" class="hidden">
+        <div class="card-content">
+            <button id="close-btn">×</button>
+            <h2>Happy Women's Day 2025! 💖</h2>
+            <p class="date">Ngày 20 tháng 10 năm 2025</p>
+            
+            <p id="typing-text"></p>
+            
+            <ul id="wish-list" class="hidden">
+                <li>🌸 Chúc bạn đẹp hơn đứa mình ghét</li>
+                <li>🌟 Chúc bạn nét hơn đứa ghét mình</li>
+                <li>❤️ Chúc bạn học thật giỏi nhận được học bổng của Bách Khoa</li>
+                <li>☀️ Chúc bạn luôn vui vẻ, tràn đầy năng lượng mỗi ngày</li>
+            </ul>
+
+            <div class="signature">
+                <p>MONG ĐƯỢC BAO JOLLIBEE LÚC GẶP LẠI,</p>
+                <p>TRONGDEN</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const startScreen = document.getElementById('start-screen');
+            const loadingText = document.querySelector('.loading-text');
+            const startBtn = document.getElementById('start-btn');
+            const mainScreen = document.getElementById('main-screen');
+            const envelope = document.getElementById('envelope');
+            const cardModal = document.getElementById('card-modal');
+            const closeBtn = document.getElementById('close-btn');
+            const typingText = document.getElementById('typing-text');
+            const wishList = document.getElementById('wish-list');
+
+            const textToType = "Thân gửi người phụ nữ tuyệt vời,\nNhân dịp ngày Quốc tế Phụ nữ 20/10, tôi xin gửi đến bạn những lời chúc tốt đẹp nhất!";
+
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-particle');
+                
+                const left = Math.random() * 100;
+                heart.style.left = ${left}%;
+                
+                const size = 10 + Math.random() * 20;
+                heart.style.width = ${size}px;
+                heart.style.height = ${size}px;
+                
+                const duration = 3 + Math.random() * 5;
+                heart.style.animationDuration = ${duration}s;
+                
+                const delay = Math.random() * 5;
+                heart.style.animationDelay = ${delay}s;
+                
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, duration * 1000);
+            }
+
+            setInterval(createHeart, 100); 
+
+            setTimeout(() => {
+                loadingText.style.display = 'none';
+            }, 1500); 
+
+            startBtn.addEventListener('click', () => {
+                startScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+            });
+
+            envelope.addEventListener('click', () => {
+                mainScreen.style.backgroundColor = '#333'; 
+                
+                setTimeout(() => {
+                    cardModal.classList.remove('hidden');
+                    startTyping(); 
+                }, 500);
+            });
+
+            closeBtn.addEventListener('click', () => {
+                cardModal.classList.add('hidden');
+                mainScreen.style.backgroundColor = '#fce4ec'; 
+            });
+
+            function startTyping() {
+                let i = 0;
+                typingText.innerHTML = ''; 
+                wishList.classList.add('hidden'); 
+                typingText.style.borderRight = '2px solid black'; 
+
+                function typeWriter() {
+                    if (i < textToType.length) {
+                        
+                        if (textToType.charAt(i) === '\n') {
+                            typingText.innerHTML += '<br>';
+                        } else {
+                            typingText.innerHTML += textToType.charAt(i);
+                        }
+                        i++;
+                        setTimeout(typeWriter, 50); 
+                    } else {
+                       
+                        typingText.style.borderRight = 'none';
+                      
+                        wishList.classList.remove('hidden');
+                    }
+                }
+                typeWriter();
+            }
+        });
+    </script>
+
+</body>
+</html>
